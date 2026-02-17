@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Chameleon & Charades</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Poppins', sans-serif; background: radial-gradient(circle at top, #1e1f2f, #12131c); color: white; overflow-x: hidden; }
+.screen { display: none; min-height: 100vh; padding: 40px 20px; text-align: center; flex-direction: column; justify-content: center; align-items: center; }
+.active { display: flex; animation: fadeIn 0.6s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+h1 { font-size: 3rem; margin-bottom: 40px; font-weight: 700; }
+.gradient-btn { background: linear-gradient(90deg, #60a5fa, #c084fc); color: white; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 20px rgba(96,165,250,0.4); margin: 15px 0; }
+.gradient-btn:hover { transform: scale(1.08); box-shadow: 0 0 35px rgba(192,132,252,0.7); }
+.play-btn { padding: 20px 100px; font-size: 28px; display: block; width: 80%; max-width: 400px; }
+.instructions { margin-top: 30px; max-width: 600px; font-size: 14px; opacity: 0.7; }
+.add-btn, .start-btn, .new-btn { padding: 12px 30px; font-size: 16px; margin-top: 20px; }
+select { margin-top: 30px; padding: 12px 20px; border-radius: 25px; border: none; background: #1f2133; color: white; font-size: 16px; outline: none; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); transition: 0.3s ease; }
+select:hover { background: #262845; }
+.player-list { margin-top: 20px; }
+.player-item { margin: 5px 0; opacity: 0; animation: slideIn 0.4s forwards; position: relative; display: flex; align-items: center; justify-content: flex-start; }
+.player-item .delete-btn { display: inline-flex; margin-left: 10px; padding: 4px 8px; font-size: 16px; border-radius: 20px; background: linear-gradient(90deg, #60a5fa, #c084fc); color: white; cursor: pointer; transition: transform 0.2s ease, opacity 0.3s ease; opacity: 0; }
+.player-item:hover .delete-btn { opacity: 1; transform: scale(1); animation: showTrash 0.3s ease forwards; }
+.player-item .delete-btn:hover { transform: scale(1.1); box-shadow: 0 0 10px rgba(96,165,250,0.5); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes showTrash { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+.player-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; margin-top: 40px; }
+.player-wrapper { display: flex; flex-direction: column; align-items: center; }
+.player-card { width: 110px; height: 110px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 600; color: white; cursor: pointer; transition: 0.3s ease; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+.player-card:hover { transform: scale(1.1); }
+.player-name { margin-top: 10px; font-size: 14px; opacity: 0.8; }
+.popup { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; animation: fadeIn 0.3s ease; }
+.popup-content { background: #1f2133; padding: 35px; border-radius: 25px; text-align: center; box-shadow: 0 0 40px rgba(0,0,0,0.6); }
+input { padding: 12px; font-size: 16px; border-radius: 25px; border: none; outline: none; width: 220px; text-align: center; }
+.popup-buttons { margin-top: 20px; display: flex; gap: 15px; justify-content: center; }
+.popup-buttons button { padding: 10px 25px; font-size: 14px; }
+.reveal-overlay { position: fixed; inset: 0; background: radial-gradient(circle, #1f2133, #111); display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; animation: fadeIn 0.3s ease; }
+.reveal-text { font-size: 3rem; font-weight: 700; text-shadow: 0 0 20px #00ff00; color: #00ff00; animation: glow 1s ease infinite alternate; }
+.reveal-text.chameleon { color: #ff0000; text-shadow: 0 0 30px #ff0000, 0 0 50px #ff4d4d, 0 0 60px #ff0000; animation: glowRed 1s ease infinite alternate; }
+@keyframes glow { from { text-shadow: 0 0 10px #00ff00; } to { text-shadow: 0 0 30px #00ff00; } }
+@keyframes glowRed { from { text-shadow: 0 0 15px #ff0000; } to { text-shadow: 0 0 40px #ff0000; } }
+.hide-btn { margin-top: 30px; padding: 20px 50px; font-size: 20px; border-radius: 25px; border: none; cursor: pointer; background: linear-gradient(135deg, #6ea8fe, #b388ff); color: white; font-weight: bold; min-width: 180px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); transition: all 0.25s ease; }
+.hide-btn:hover { transform: scale(1.05); }
+.score-panel { position: fixed; right: -300px; top: 0; width: 280px; height: 100%; background: #14182b; padding: 20px; transition: right 0.3s ease; overflow-y: auto; z-index: 1000; }
+.score-panel.open { right: 0; }
+.score-entry { margin: 5px 0; }
+.close-score { margin-top: 15px; padding: 10px 20px; border-radius: 20px; border: none; cursor: pointer; background: #c084fc; color: white; font-weight: bold; }
+.toggle-score { position: fixed; right: 10px; top: 10px; z-index: 1001; transition: opacity 0.3s ease; }
+.toggle-score.hidden { opacity: 0; pointer-events: none; }
+.round-title { font-size: 20px; margin-top: 15px; font-weight: 700; }
+.round-scores { font-size: 14px; margin-left: 10px; }
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+<h1>The Chameleon & Charades</h1>
+<button class="gradient-btn play-btn" onclick="startSetup('chameleon')">Play The Chameleon</button>
+<button class="gradient-btn play-btn" onclick="startSetup('charades')">Play Charades</button>
+<div class="instructions">The Chameleon: Everyone gets the same word except one player. Charades: Each player gets their own word to act out.</div>
+</div>
+
+<div id="setup" class="screen">
+<h1>Set Up</h1>
+<button class="gradient-btn add-btn" onclick="openPopup()">Add Person</button>
+<div class="player-list" id="playerList"></div>
+<select id="categorySelect">
+<option value="None">None (Random)</option>
+<option value="Animals">Animals</option>
+<option value="Foods">Foods</option>
+<option value="Countries">Countries</option>
+<option value="Movies">Movies</option>
+<option value="Sports">Sports</option>
+</select>
+<button class="gradient-btn start-btn" onclick="startGame()">Start Game</button>
+</div>
+
+<div id="play" class="screen">
+<div class="player-grid" id="playerGrid"></div>
+<button class="gradient-btn new-btn" onclick="newRound()">New Round</button>
+<button class="gradient-btn new-btn" onclick="showPointsPopup()">Add Points</button>
+<button id="toggleScoreBtn" class="gradient-btn new-btn toggle-score" onclick="toggleScore()">Scores</button>
+<div id="revealOverlay" class="reveal-overlay"></div>
+</div>
+
+<div class="popup" id="popup">
+<div class="popup-content">
+<h3>Add Player</h3>
+<input type="text" id="playerNameInput" placeholder="Enter name" />
+<div class="popup-buttons">
+<button class="gradient-btn" onclick="addPlayer()">Add</button>
+<button class="gradient-btn" onclick="closePopup()">Cancel</button>
+</div>
+</div>
+</div>
+
+<div class="popup" id="pointsPopup">
+<div class="popup-content">
+<h3>Add Points</h3>
+<select id="pointsPlayer"></select>
+<input type="number" id="pointsAmount" placeholder="Points">
+<div class="popup-buttons">
+<button class="gradient-btn" onclick="addPoints()">Add</button>
+<button class="gradient-btn" onclick="closePointsPopup()">Cancel</button>
+</div>
+</div>
+</div>
+
+<div class="score-panel" id="scorePanel">
+<button class="close-score" onclick="toggleScore()">Close</button>
+</div>
+
+<script>
+let players=[], scores={}, gameMode='chameleon', secretWord='', chameleonIndex=-1, round=1;
+let wordsPool={ Animals:["Dog","Cat"], Foods:["Pizza","Burger"], Countries:["Japan","Brazil"], Movies:["Frozen","Titanic"], Sports:["Soccer","Tennis"] };
+
+function startSetup(mode){ gameMode=mode; secretWord=''; chameleonIndex=-1; switchScreen('home','setup'); renderPlayerList(); }
+function switchScreen(from,to){ document.getElementById(from).classList.remove('active'); document.getElementById(to).classList.add('active'); }
+function openPopup(){ document.getElementById('popup').style.display='flex'; }
+function closePopup(){ document.getElementById('popup').style.display='none'; }
+function addPlayer(){ let n=document.getElementById('playerNameInput').value.trim(); if(!n) return; players.push(n); if(!scores[n]) scores[n]={total:0}; document.getElementById('playerNameInput').value=''; closePopup(); renderPlayerList(); }
+function renderPlayerList(){ let list=document.getElementById('playerList'); list.innerHTML=''; players.forEach(p=>{
+ let div=document.createElement('div'); div.className='player-item'; div.textContent=p;
+ let del=document.createElement('span'); del.className='delete-btn'; del.innerHTML='🗑'; del.onclick=()=>{players.splice(players.indexOf(p),1); renderPlayerList();};
+ div.appendChild(del); list.appendChild(div);
+}); }
+function startGame(){ if(players.length<2){ alert('Need 2+ players'); return; }
+let cat=document.getElementById('categorySelect').value;
+let pool=cat==='None'? Object.values(wordsPool).flat():wordsPool[cat];
+if(gameMode==='chameleon'){ secretWord=pool[Math.floor(Math.random()*pool.length)]; chameleonIndex=Math.floor(Math.random()*players.length); }
+renderGame(); switchScreen('setup','play'); }
+function renderGame(){ let grid=document.getElementById('playerGrid'); grid.innerHTML=''; players.forEach((p,i)=>{ let w=document.createElement('div'); w.className='player-wrapper'; let c=document.createElement('div'); c.className='player-card'; c.style.background=`hsl(${Math.random()*360},70%,60%)`; c.textContent=p[0].toUpperCase(); c.onclick=()=>revealWord(i); let l=document.createElement('div'); l.className='player-name'; l.textContent=p; w.appendChild(c); w.appendChild(l); grid.appendChild(w); }); updateScorePanel(); document.getElementById('toggleScoreBtn').classList.remove('hidden'); }
+function revealWord(i){ let overlay=document.getElementById('revealOverlay'); overlay.style.display='flex'; overlay.innerHTML=''; let div=document.createElement('div'); div.className='reveal-text';
+if(gameMode==='chameleon'){ div.textContent=i===chameleonIndex?'You are THE CHAMELEON 🦎':secretWord; if(i===chameleonIndex) div.classList.add('chameleon'); else div.style.color='#00ff00'; }
+else{ let cat=document.getElementById('categorySelect').value; let pool=cat==='None'? Object.values(wordsPool).flat():wordsPool[cat]; div.textContent=pool[Math.floor(Math.random()*pool.length)]; div.style.color='#00ff00'; }
+overlay.appendChild(div); let btn=document.createElement('button'); btn.className='hide-btn'; btn.textContent='Hide'; btn.onclick=()=>overlay.style.display='none'; overlay.appendChild(btn); }
+function newRound(){ round++; switchScreen('play','setup'); }
+function showPointsPopup(){ let sel=document.getElementById('pointsPlayer'); sel.innerHTML=''; players.forEach(p=>{ let opt=document.createElement('option'); opt.textContent=p; sel.appendChild(opt); }); document.getElementById('pointsPopup').style.display='flex'; }
+function closePointsPopup(){ document.getElementById('pointsPopup').style.display='none'; }
+function addPoints(){ let p=document.getElementById('pointsPlayer').value; let amt=parseInt(document.getElementById('pointsAmount').value); if(!p||isNaN(amt)) return; if(!scores[p]['round'+round]) scores[p]['round'+round]=0; scores[p]['round'+round]+=amt; scores[p].total=(scores[p].total||0)+amt; document.getElementById('pointsAmount').value=''; closePointsPopup(); updateScorePanel(); }
+function toggleScore(){ let panel=document.getElementById('scorePanel'); let btn=document.getElementById('toggleScoreBtn'); if(panel.classList.contains('open')) { panel.classList.remove('open'); btn.classList.remove('hidden'); } else { panel.classList.add('open'); btn.classList.add('hidden'); } }
+function updateScorePanel(){ let panel=document.getElementById('scorePanel'); let html='<h3>Scores</h3>'; for(let r=1;r<=round;r++){ html+=`<div class="round-title">Round ${r}</div>`; players.forEach(p=>{ html+=`<div class="round-scores">${p}: ${scores[p]['round'+r]||0} Point(s)</div>`; }); }
+html+=`<div class="round-title">Total</div>`; players.forEach(p=>{ html+=`<div class="round-scores">${p}: ${scores[p].total||0} Point(s)</div>`; }); html+='<button class="close-score" onclick="toggleScore()">Close</button>'; panel.innerHTML=html; }
+</script>
+
+</body>
+</html>
